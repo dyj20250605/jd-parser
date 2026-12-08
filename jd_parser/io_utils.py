@@ -12,6 +12,7 @@ def save_json(data: dict, path: str | Path) -> None:
     temp = json.dumps(data, ensure_ascii=False, indent=2)
     Path(path).write_text(temp, encoding="utf-8")
 
+
 def read_text(path: str | Path) -> str:
     """读取文本文件，返回字符串"""
     return Path(path).read_text(encoding="utf-8")

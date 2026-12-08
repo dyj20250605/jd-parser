@@ -19,7 +19,7 @@ def ask_claude(prompt: str, max_tokens: int = 512) -> str:
     for block in message.content:
         if block.type == "text":
             return block.text
-
+    raise ValueError("Claude 的回复中没有文本内容")
 
 
 if __name__ == "__main__":
