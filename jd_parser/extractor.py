@@ -1,5 +1,6 @@
 import re
 from jd_parser.models import JobInfo
+
 SKILL_KEYWORDS = [
     "Python", "Java", "C++", "Go",
     "FastAPI", "Django", "Flask",
@@ -7,15 +8,6 @@ SKILL_KEYWORDS = [
     "Docker", "Kubernetes", "Git", "Linux",
     "RAG", "Agent", "LangChain",
 ]
-
-
-def extract_skills(text: str) -> list[str]:
-    """从 JD 文本中找出出现过的技能关键词"""
-    skill = []
-    for k in SKILL_KEYWORDS:
-        if k in text:
-            skill.append(k)
-    return skill
 
 
 def extract_years(text: str) -> int | None:

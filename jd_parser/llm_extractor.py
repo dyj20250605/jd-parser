@@ -40,8 +40,5 @@ def parse_jd_with_llm(jd_text: str) -> JobInfo:
 
 if __name__ == "__main__":
     jd_text = Path("jd.txt").read_text(encoding="utf-8")
-    prompt = build_prompt(jd_text)
-    reply = ask_claude(prompt)
-    print(reply)
-    print(type(reply))
-    print(repr(reply))
+    jobinfo = parse_jd_with_llm(jd_text)
+    print(jobinfo.summary())
