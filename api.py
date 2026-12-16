@@ -11,8 +11,15 @@ app = FastAPI()
 
 
 class ParseRequest(BaseModel):
+    allow_fallback: bool = Field(default=True)
     jd_text: str = Field(..., description="职位描述文本", min_length=1)
     parser: str = Field(default="regex", description="解析器类型：regex 或 llm")
+
+
+class ParseResponse(BaseModel):
+    job: JobInfo
+    parser_used: str
+    fallback: bool
 
 
 @app.get("/")
@@ -26,9 +33,9 @@ def get_health() -> dict:
 
 
 @app.post("/parse")
-def post_parse(req: ParseRequest) -> JobInfo:
+def post_parse(req: ParseRequest) -> ParseResponse:
     parser = req.parser.lower()
-    if parser != "llm" and parser != "regex":
+    if parser not in ("regex", "llm"):
         raise HTTPException(
             status_code=400,
             detail=f"不支持的解析器: {req.parser}，请传入 regex 或 llm",
@@ -36,13 +43,14 @@ def post_parse(req: ParseRequest) -> JobInfo:
 
     try:
         if parser == "llm":
-            jobinfo: JobInfo = llm_extractor.parse_jd_with_llm(req.jd_text)
+            job = llm_extractor.parse_jd_with_llm(req.jd_text)
         else:
-            jobinfo: JobInfo = extractor.parse_jd_with_regex(req.jd_text)
-        return jobinfo
+            job = extractor.parse_jd_with_regex(req.jd_text)
+        return ParseResponse(job=job, parser_used=parser, fallback=False)
 
-    except anthropic.APIError:
-        raise HTTPException(status_code=502, detail="claude api出问题")
-
-    except json.JSONDecodeError:
-        raise HTTPException(status_code=502, detail="claude返回json格式出问题")
+    except (anthropic.APIError, json.JSONDecodeError) as e:
+        if not req.allow_fallback:
+            raise HTTPException(status_code=502, detail="大模型解析失败")
+        print(f"[警告] 大模型解析失败，降级为正则解析：{e}")
+        job = extractor.parse_jd_with_regex(req.jd_text)
+        return ParseResponse(job=job, parser_used="regex", fallback=True)
