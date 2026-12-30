@@ -11,6 +11,10 @@ def build_prompt(jd_text: str) -> str:
     return f"""你是一个招聘信息解析器。请从下面的岗位描述（JD）中提取信息。
 只输出一个 JSON 对象，不要输出任何解释文字，不要用 ``` 包裹。
 
+提取规则：
+- 岗位要求的技能，和优先考虑的技能，都要提取。
+- JD 明确说不要求的技能不要提取，比如"对 Python 没有太大要求"，就不要提取 Python。
+
 JSON 格式如下：
 {{
   "title": "岗位名称，字符串",
@@ -39,6 +43,10 @@ def parse_jd_with_llm(jd_text: str) -> JobInfo:
 
 
 if __name__ == "__main__":
-    jd_text = Path("jd.txt").read_text(encoding="utf-8")
-    jobinfo = parse_jd_with_llm(jd_text)
-    print(jobinfo.summary())
+    jd_text = """
+    岗位名称：后端开发实习生
+    要求熟悉 Java 和 MySQL。
+    有 Redis 经验者优先。
+    对 Python 没有太大要求。
+    """
+    print(parse_jd_with_llm(jd_text).skills)

@@ -9,6 +9,7 @@ charset-normalizer==3.5.2
 click==8.5.1
 colorama==0.4.6
 cryptography==51.0.1
+DBUtils==3.2.1
 detect-installer==0.2.1
 dnspython==2.9.2
 docstring_parser==0.18.0
